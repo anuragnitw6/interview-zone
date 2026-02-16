@@ -11,6 +11,24 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        // Validate that answer is not empty or placeholder text
+        const answerText = answer.trim();
+        if (!answerText || answerText.length < 3) {
+            return NextResponse.json(
+                { error: 'Answer is too short or empty. Please provide a valid answer.' },
+                { status: 400 }
+            );
+        }
+
+        // Reject placeholder text
+        const placeholderTexts = ['audio recorded answer', 'audio recorded', 'recording...', 'no answer'];
+        if (placeholderTexts.some(placeholder => answerText.toLowerCase().includes(placeholder))) {
+            return NextResponse.json(
+                { error: 'No valid answer detected. Please record your answer again.' },
+                { status: 400 }
+            );
+        }
+
         // Evaluate the answer using AI
         // In production, this would call an AI service like OpenAI
         const evaluation = await evaluateAnswer(answer, role, topic);
